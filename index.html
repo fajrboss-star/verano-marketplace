@@ -66,16 +66,93 @@ footer{text-align:center;padding:25px;color:#777;font-size:12px}
 </div>
 </section>
 
+
 <section class="seller" id="seller">
-<h2>Verkaufe auf VÉRANO</h2>
-<p>Präsentiere deine Marke auf unserem Marktplatz.</p>
-<p>0 € monatliche Grundgebühr · Geplante Provision: 8 %</p>
-<a class="btn" href="mailto:11verano.support@gmail.com">Interesse anmelden</a>
+  <h2>Verkaufe auf VÉRANO</h2>
+  <p>Präsentiere deine Marke auf unserem Marktplatz.</p>
+  <p>0 € monatliche Grundgebühr · Geplante Provision: 8 %</p>
+
+  <form id="sellerForm" style="max-width:500px;margin:25px auto;text-align:left">
+
+    <label>Firmen- oder Markenname *</label>
+    <input name="company_name" required maxlength="120" placeholder="Dein Markenname">
+
+    <label>Ansprechpartner *</label>
+    <input name="contact_name" required maxlength="120" placeholder="Dein Name">
+
+    <label>E-Mail-Adresse *</label>
+    <input name="email" type="email" required maxlength="254" placeholder="name@beispiel.de">
+
+    <label>Land *</label>
+    <input name="country" required maxlength="80" placeholder="Deutschland">
+
+    <label>Website oder Social Media</label>
+    <input name="website" type="url" placeholder="https://...">
+
+    <label>Was möchtest du verkaufen? *</label>
+    <textarea name="description" required maxlength="2000" placeholder="Beschreibe deine Marke und Produkte..."></textarea>
+
+    <button class="btn" type="submit">Bewerbung senden</button>
+    <p id="sellerMessage"></p>
+  </form>
 </section>
+
 
 <footer>
 © 2026 VÉRANO · Discover brands. Find your style.
 </footer>
+
+<script type="module">
+import { createClient } from
+'https://esm.sh/@supabase/supabase-js@2';
+
+// Deine Supabase-Daten einsetzen:
+const SUPABASE_URL = https://peybgszdraddgggjvptm.supabase.co/rest/v1/;
+const SUPABASE_KEY = sb_publishable_aXaTaxDsatEn6HNyQMAzzA_ErZ4cq4M;
+
+const supabase = createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const form = document.getElementById("sellerForm");
+const message = document.getElementById("sellerMessage");
+
+form.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const button = form.querySelector("button");
+  button.disabled = true;
+  message.textContent = "Bewerbung wird gesendet ...";
+
+  const data = Object.fromEntries(
+    new FormData(form).entries()
+  );
+
+  try {
+    const { error } = await supabase
+      .from("seller_applications")
+      .insert([data]);
+
+    if (error) throw error;
+
+    message.textContent =
+      "Vielen Dank! Deine Bewerbung wurde gesendet.";
+
+    form.reset();
+
+  } catch (error) {
+    message.textContent =
+      "Fehler beim Senden. Bitte versuche es später erneut.";
+    console.error(error);
+
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
 
 </body>
 </html>
